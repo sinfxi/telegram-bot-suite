@@ -8,117 +8,12 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: '1mb' }));
 
-const TEMPLATES = [
-  {
-    id: 'personal',
-    name: 'ربات شخصی',
-    icon: '👤',
-    color: '#6C5CE7',
-    category: 'personal',
-    description: 'یک ربات شخصی برای معرفی خودتان، لینک‌ها و پاسخ سریع به مخاطبان.',
-    welcome_message: 'سلام! 👋\nبه ربات شخصی من خوش آمدید.\nاز منوی زیر یکی از گزینه‌ها را انتخاب کنید.',
-    fallback_message: 'متوجه نشدم 🤔\nلطفا از دکمه‌های منو استفاده کنید.',
-    commands: [
-      { command: 'start', description: 'شروع', response_type: 'text', response_text: 'سلام! 👋\nبه ربات شخصی من خوش آمدید.\nاز منوی زیر یکی از گزینه‌ها را انتخاب کنید.', buttons: ['درباره من', 'راه‌های ارتباطی', 'لینک‌ها'] },
-      { command: 'about', description: 'درباره من', response_type: 'text', response_text: 'من [نام شما] هستم.\nاینجا می‌توانید درباره خودتان بنویسید.', buttons: [] },
-      { command: 'contact', description: 'راه‌های ارتباطی', response_type: 'text', response_text: '📞 راه‌های ارتباطی:\nایمیل: you@example.com\nتلگرام: @username', buttons: [] },
-    ],
-    rules: [
-      { title: 'درباره من', trigger_type: 'exact', trigger_value: 'درباره من', response_text: 'من [نام شما] هستم.\nاینجا می‌توانید درباره خودتان بنویسید.', enabled: true },
-      { title: 'راه‌های ارتباطی', trigger_type: 'exact', trigger_value: 'راه‌های ارتباطی', response_text: '📞 راه‌های ارتباطی:\nایمیل: you@example.com\nتلگرام: @username', enabled: true },
-      { title: 'لینک‌ها', trigger_type: 'exact', trigger_value: 'لینک‌ها', response_text: '🔗 لینک‌های من:\n- وب‌سایت: https://example.com\n- اینستاگرام: https://instagram.com/...', enabled: true },
-      { title: 'سلام', trigger_type: 'keyword', trigger_value: 'سلام', response_text: 'سلام! خوش آمدید 🌸\nچطور می‌تونم کمکتون کنم؟', enabled: true },
-    ]
-  },
-  {
-    id: 'support',
-    name: 'پشتیبانی و FAQ',
-    icon: '💬',
-    color: '#00B894',
-    category: 'support',
-    description: 'پاسخ خودکار به سوالات پرتکرار و راهنمایی مشتریان.',
-    welcome_message: 'سلام! 👋\nبه ربات پشتیبانی خوش آمدید.\nسوال خود را انتخاب کنید یا تایپ کنید.',
-    fallback_message: 'پاسخ این سوال در سیستم ثبت نشده.\nلطفا با پشتیبانی انسانی تماس بگیرید: @support',
-    commands: [
-      { command: 'start', description: 'شروع', response_type: 'text', response_text: 'سلام! 👋\nبه ربات پشتیبانی خوش آمدید.\nسوال خود را انتخاب کنید.', buttons: ['ساعات کاری', 'قیمت‌ها', 'تماس با ما'] },
-      { command: 'hours', description: 'ساعات کاری', response_type: 'text', response_text: '🕒 ساعات کاری:\nشنبه تا چهارشنبه ۹ تا ۱۸\nپنجشنبه ۹ تا ۱۳', buttons: [] },
-    ],
-    rules: [
-      { title: 'ساعات کاری', trigger_type: 'keyword', trigger_value: 'ساعت', response_text: '🕒 ساعات کاری:\nشنبه تا چهارشنبه ۹ تا ۱۸\nپنجشنبه ۹ تا ۱۳', enabled: true },
-      { title: 'قیمت', trigger_type: 'keyword', trigger_value: 'قیمت', response_text: '💰 برای دریافت لیست قیمت‌ها لطفا با ما تماس بگیرید یا از وب‌سایت بازدید کنید.', enabled: true },
-      { title: 'تماس', trigger_type: 'keyword', trigger_value: 'تماس', response_text: '📞 راه‌های تماس:\nتلگرام: @support\nتلفن: 021-00000000', enabled: true },
-      { title: 'سلام', trigger_type: 'keyword', trigger_value: 'سلام', response_text: 'سلام! خوش آمدید 🌷\nچطور می‌تونم راهنمایی‌تون کنم؟', enabled: true },
-    ]
-  },
-  {
-    id: 'shop',
-    name: 'فروشگاه ساده',
-    icon: '🛍️',
-    color: '#F39C12',
-    category: 'shop',
-    description: 'نمایش محصولات، قیمت‌ها و دریافت سفارش به صورت ساده.',
-    welcome_message: 'به فروشگاه ما خوش آمدید! 🛍️\nبرای مشاهده محصولات از منو استفاده کنید.',
-    fallback_message: 'گزینه نامعتبر است. لطفا از منوی فروشگاه انتخاب کنید.',
-    commands: [
-      { command: 'start', description: 'شروع', response_type: 'text', response_text: 'به فروشگاه ما خوش آمدید! 🛍️\nبرای مشاهده محصولات از منو استفاده کنید.', buttons: ['محصولات', 'قیمت‌ها', 'ثبت سفارش', 'تماس با ما'] },
-      { command: 'products', description: 'محصولات', response_type: 'text', response_text: '📦 محصولات ما:\n1) محصول اول\n2) محصول دوم\n3) محصول سوم\n\nبرای ثبت سفارش بنویسید: ثبت سفارش', buttons: [] },
-    ],
-    rules: [
-      { title: 'محصولات', trigger_type: 'exact', trigger_value: 'محصولات', response_text: '📦 محصولات ما:\n1) محصول اول - 100,000 تومان\n2) محصول دوم - 200,000 تومان\n3) محصول سوم - 350,000 تومان', enabled: true },
-      { title: 'قیمت‌ها', trigger_type: 'exact', trigger_value: 'قیمت‌ها', response_text: '💳 لیست قیمت‌ها:\nمحصول اول: 100,000 تومان\nمحصول دوم: 200,000 تومان\nمحصول سوم: 350,000 تومان', enabled: true },
-      { title: 'ثبت سفارش', trigger_type: 'keyword', trigger_value: 'سفارش', response_text: '📝 برای ثبت سفارش لطفا نام محصول و شماره تماس خود را ارسال کنید.\nپشتیبانی: @support', enabled: true },
-      { title: 'تماس', trigger_type: 'exact', trigger_value: 'تماس با ما', response_text: '📞 تماس با ما:\nتلگرام: @support\nشماره: 09120000000', enabled: true },
-    ]
-  },
-  {
-    id: 'feedback',
-    name: 'دریافت پیام ناشناس',
-    icon: '📩',
-    color: '#E84393',
-    category: 'feedback',
-    description: 'گیرنده پیام و بازخورد از کاربران (لینک بیو).',
-    welcome_message: 'سلام! 👋\nپیام خود را بنویسید تا برای من ارسال شود.\nمی‌توانید نظر، پیشنهاد یا سوال خود را بفرستید.',
-    fallback_message: 'پیام شما دریافت شد ✅\nممنون از ارسال پیام!',
-    commands: [
-      { command: 'start', description: 'شروع', response_type: 'text', response_text: 'سلام! 👋\nپیام خود را بنویسید تا برای من ارسال شود.', buttons: [] },
-    ],
-    rules: [
-      { title: 'پاسخ پیش‌فرض', trigger_type: 'any', trigger_value: '*', response_text: 'پیام شما دریافت شد ✅\nممنون از ارسال پیام!', enabled: true },
-    ]
-  },
-  {
-    id: 'community',
-    name: 'خوش‌آمدگویی و قوانین',
-    icon: '👥',
-    color: '#0984E3',
-    category: 'community',
-    description: 'نمایش قوانین، لینک‌ها و اطلاعات گروه/کانال.',
-    welcome_message: 'خوش آمدید! 👋\nبرای مشاهده قوانین و اطلاعات از منو استفاده کنید.',
-    fallback_message: 'لطفا یکی از گزینه‌های منو را انتخاب کنید.',
-    commands: [
-      { command: 'start', description: 'شروع', response_type: 'text', response_text: 'خوش آمدید! 👋\nبرای مشاهده قوانین و اطلاعات از منو استفاده کنید.', buttons: ['قوانین', 'لینک کانال', 'تماس با ادمین'] },
-    ],
-    rules: [
-      { title: 'قوانین', trigger_type: 'exact', trigger_value: 'قوانین', response_text: '📜 قوانین:\n1) احترام به دیگران\n2) ممنوعیت اسپم\n3) ممنوعیت تبلیغات بدون هماهنگی', enabled: true },
-      { title: 'لینک کانال', trigger_type: 'exact', trigger_value: 'لینک کانال', response_text: '📣 لینک کانال: https://t.me/yourchannel', enabled: true },
-      { title: 'تماس با ادمین', trigger_type: 'exact', trigger_value: 'تماس با ادمین', response_text: '👤 ادمین: @admin', enabled: true },
-    ]
-  },
-  {
-    id: 'custom',
-    name: 'ربات سفارشی',
-    icon: '✨',
-    color: '#2D3436',
-    category: 'custom',
-    description: 'از صفر شروع کنید و هر نوع رفتاری که می‌خواهید بسازید.',
-    welcome_message: 'سلام! به ربات من خوش آمدید.',
-    fallback_message: 'پیام شما دریافت شد.',
-    commands: [
-      { command: 'start', description: 'شروع', response_type: 'text', response_text: 'سلام! به ربات من خوش آمدید.', buttons: [] },
-    ],
-    rules: []
-  }
-];
+// قالبها فقط در templates.mjs نگهداری میشوند؛ سرور Node و Worker هر دو از همان منبع استفاده میکنند.
+let TEMPLATES = [];
+async function loadTemplates() {
+  const mod = await import('./templates.mjs');
+  TEMPLATES = mod.TEMPLATES;
+}
 
 function getTemplate(id) {
   return TEMPLATES.find(t => t.id === id) || null;
@@ -126,10 +21,15 @@ function getTemplate(id) {
 
 function shapeBot(bot) {
   if (!bot) return null;
-  return {
-    ...bot,
-    isRunning: runner.isRunning(bot.id),
-  };
+  return { ...bot, isRunning: runner.isRunning(bot.id) };
+}
+
+function safeJson(s, fallback) {
+  try { const v = JSON.parse(s); return v ?? fallback; } catch { return fallback; }
+}
+function pickColor() {
+  const colors = ['#6C5CE7','#00B894','#0984E3','#E17055','#E84393','#F39C12','#2D3436','#00CEC9'];
+  return colors[Math.floor(Math.random() * colors.length)];
 }
 
 // API
@@ -173,7 +73,6 @@ app.post('/api/bots', (req, res) => {
       status: 'stopped',
     });
 
-    // seed commands & rules from template
     const commands = template ? template.commands : [{ command: 'start', description: 'شروع', response_type: 'text', response_text: bot.welcome_message, buttons: [] }];
     const rules = template ? template.rules : [];
     db.replaceCommands(bot.id, commands);
@@ -243,7 +142,6 @@ app.post('/api/bots/:id/test-token', async (req, res) => {
     const r = await fetch(`https://api.telegram.org/bot${token}/getMe`);
     const data = await r.json();
     if (!data.ok) return res.status(400).json({ ok: false, error: data.description || 'توکن نامعتبر است.' });
-    // if bot exists, store username
     const id = Number(req.params.id);
     if (id) {
       const existing = db.getBot(id);
@@ -316,15 +214,8 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-function safeJson(s, fallback) {
-  try { const v = JSON.parse(s); return v ?? fallback; } catch { return fallback; }
-}
-function pickColor() {
-  const colors = ['#6C5CE7','#00B894','#0984E3','#E17055','#E84393','#F39C12','#2D3436','#00CEC9'];
-  return colors[Math.floor(Math.random() * colors.length)];
-}
-
 async function main() {
+  await loadTemplates();
   await runner.syncWithDb();
   app.listen(PORT, () => {
     console.log(`BotForge running at http://localhost:${PORT}`);

@@ -1,84 +1,9 @@
 // Cloudflare Worker + Durable Object backend for BotForge / باتساز
 // Serves the static frontend from ./public and implements the same JSON API
 // as the local Express server. Bot polling runs via Durable Object alarms.
+// قالبها از منبع واحد templates.mjs خوانده میشوند (همان منبعی که سرور Node استفاده میکند).
 
-const TEMPLATES = [
-  {
-    id: 'personal', name: 'ربات شخصی', icon: '👤', color: '#6C5CE7', category: 'personal',
-    description: 'یک ربات شخصی برای معرفی خودتان، لینکها و پاسخ سریع به مخاطبان.',
-    welcome_message: 'سلام! 👋\nبه ربات شخصی من خوش آمدید.\nاز منوی زیر یکی از گزینهها را انتخاب کنید.',
-    fallback_message: 'متوجه نشدم 🤔\nلطفا از دکمههای منو استفاده کنید.',
-    commands: [
-      { command: 'start', description: 'شروع', response_type: 'text', response_text: 'سلام! 👋\nبه ربات شخصی من خوش آمدید.', buttons: ['درباره من', 'راههای ارتباطی', 'لینکها'] },
-      { command: 'about', description: 'درباره من', response_type: 'text', response_text: 'من [نام شما] هستم.\nاینجا میتوانید درباره خودتان بنویسید.', buttons: [] },
-      { command: 'contact', description: 'راههای ارتباطی', response_type: 'text', response_text: '📞 ایمیل: you@example.com\nتلگرام: @username', buttons: [] },
-    ],
-    rules: [
-      { title: 'درباره من', trigger_type: 'exact', trigger_value: 'درباره من', response_text: 'من [نام شما] هستم.', enabled: true },
-      { title: ' راههای ارتباطی', trigger_type: 'exact', trigger_value: 'راههای ارتباطی', response_text: '📞 ایمیل: you@example.com', enabled: true },
-      { title: 'لینکها', trigger_type: 'exact', trigger_value: 'لینکها', response_text: '🔗 وبسایت: https://example.com', enabled: true },
-      { title: 'سلام', trigger_type: 'keyword', trigger_value: 'سلام', response_text: 'سلام! خوش آمدید 🌸', enabled: true },
-    ],
-  },
-  {
-    id: 'support', name: 'پشتیبانی و FAQ', icon: '💬', color: '#00B894', category: 'support',
-    description: 'پاسخ خودکار به سوالات پرتکرار و راهنمایی مشتریان.',
-    welcome_message: 'سلام! 👋\nبه ربات پشتیبانی خوش آمدید.',
-    fallback_message: 'پاسخ این سوال ثبت نشده. لطفا با @support تماس بگیرید.',
-    commands: [
-      { command: 'start', description: 'شروع', response_type: 'text', response_text: 'سلام! 👋\nسوال خود را انتخاب کنید.', buttons: ['ساعات کاری', 'قیمتها', 'تماس با ما'] },
-      { command: 'hours', description: 'ساعات کاری', response_type: 'text', response_text: '🕒 شنبه تا چهارشنبه ۹ تا ۱۸', buttons: [] },
-    ],
-    rules: [
-      { title: 'ساعات کاری', trigger_type: 'keyword', trigger_value: 'ساعت', response_text: '🕒 شنبه تا چهارشنبه ۹ تا ۱۸', enabled: true },
-      { title: 'قیمت', trigger_type: 'keyword', trigger_value: 'قیمت', response_text: '💰 لیست قیمتها در وبسایت موجود است.', enabled: true },
-      { title: 'تماس', trigger_type: 'keyword', trigger_value: 'تماس', response_text: '📞 تلگرام: @support', enabled: true },
-      { title: 'سلام', trigger_type: 'keyword', trigger_value: 'سلام', response_text: 'سلام! خوش آمدید 🌷', enabled: true },
-    ],
-  },
-  {
-    id: 'shop', name: 'فروشگاه ساده', icon: '🛍️', color: '#F39C12', category: 'shop',
-    description: 'نمایش محصولات، قیمتها و دریافت سفارش به صورت ساده.',
-    welcome_message: 'به فروشگاه ما خوش آمدید! 🛍️',
-    fallback_message: 'لطفا از منوی فروشگاه انتخاب کنید.',
-    commands: [
-      { command: 'start', description: 'شروع', response_type: 'text', response_text: 'به فروشگاه ما خوش آمدید! 🛍️', buttons: ['محصولات', 'قیمتها', 'ثبت سفارش'] },
-      { command: 'products', description: 'محصولات', response_type: 'text', response_text: '📦 محصول اول / دوم / سوم', buttons: [] },
-    ],
-    rules: [
-      { title: 'محصولات', trigger_type: 'exact', trigger_value: 'محصولات', response_text: '📦 محصولات: ۱، ۲، ۳', enabled: true },
-      { title: 'قیمتها', trigger_type: 'exact', trigger_value: 'قیمتها', response_text: '💳 لیست قیمتها', enabled: true },
-      { title: 'سفارش', trigger_type: 'keyword', trigger_value: 'سفارش', response_text: '📝 نام محصول و شماره تماس خود را بفرستید.', enabled: true },
-    ],
-  },
-  {
-    id: 'feedback', name: 'دریافت پیام ناشناس', icon: '📩', color: '#E84393', category: 'feedback',
-    description: 'گیرنده پیام و بازخورد از کاربران.',
-    welcome_message: 'پیام خود را بنویسید تا برای من ارسال شود.',
-    fallback_message: 'پیام شما دریافت شد ✅',
-    commands: [{ command: 'start', description: 'شروع', response_type: 'text', response_text: 'پیام خود را بنویسید.', buttons: [] }],
-    rules: [{ title: 'پاسخ پیشفرض', trigger_type: 'any', trigger_value: '*', response_text: 'پیام شما دریافت شد ✅\nممنون!', enabled: true }],
-  },
-  {
-    id: 'community', name: 'خوشآمدگویی و قوانین', icon: '👥', color: '#0984E3', category: 'community',
-    description: 'نمایش قوانین، لینکها و اطلاعات گروه/کانال.',
-    welcome_message: 'خوش آمدید! 👋',
-    fallback_message: 'لطفا یکی از گزینههای منو را انتخاب کنید.',
-    commands: [{ command: 'start', description: 'شروع', response_type: 'text', response_text: 'خوش آمدید! 👋', buttons: ['قوانین', 'لینک کانال'] }],
-    rules: [
-      { title: 'قوانین', trigger_type: 'exact', trigger_value: 'قوانین', response_text: '📜 احترام به دیگران، ممنوعیت اسپم', enabled: true },
-      { title: 'کانال', trigger_type: 'exact', trigger_value: 'لینک کانال', response_text: '📣 https://t.me/yourchannel', enabled: true },
-    ],
-  },
-  {
-    id: 'custom', name: 'ربات سفارشی', icon: '✨', color: '#2D3436', category: 'custom',
-    description: 'از صفر شروع کنید و هر رفتاری را تعریف کنید.',
-    welcome_message: 'سلام! به ربات من خوش آمدید.',
-    fallback_message: 'پیام شما دریافت شد.',
-    commands: [{ command: 'start', description: 'شروع', response_type: 'text', response_text: 'سلام! به ربات من خوش آمدید.', buttons: [] }],
-    rules: [],
-  },
-];
+import { TEMPLATES } from './templates.mjs';
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
