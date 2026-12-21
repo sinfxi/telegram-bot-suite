@@ -1,0 +1,474 @@
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بات‌ساز | ساخت و مدیریت ربات تلگرام</title>
+  <meta name="description" content="ساخت و مدیریت ربات تلگرام بدون نیاز به برنامه‌نویسی" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+
+  <div class="app" id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7l9 5 9-5-9-5Z" fill="currentColor" opacity=".9"/><path d="M3 12l9 5 9-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 17l9 5 9-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">بات‌ساز</div>
+          <div class="brand-tag">کارگاه ربات تلگرام</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </span>
+          <span>پیشخوان</span>
+        </button>
+        <button class="nav-item" data-page="bots">
+          <span class="nav-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="4" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="14" width="8" height="6" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="14" width="8" height="6" rx="2" stroke="currentColor" stroke-width="1.7"/></svg>
+          </span>
+          <span>ربات‌های من</span>
+          <span class="nav-badge" id="navBotCount">0</span>
+        </button>
+        <button class="nav-item" data-page="create">
+          <span class="nav-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <span>ساخت ربات جدید</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">ربات‌های اخیر</div>
+        <div class="recent-list" id="recentList">
+          <div class="recent-empty">هنوز رباتی نساخته‌اید.</div>
+        </div>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="sidebar-foot-card">
+          <div class="sfc-icon">⚡</div>
+          <div>
+            <div class="sfc-title">بدون کدنویسی</div>
+            <div class="sfc-text">ربات خود را با چند کلیک بسازید، تنظیم کنید و اجرا کنید.</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile topbar -->
+    <header class="topbar">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="منو">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="topbar-brand">
+        <span class="topbar-brand-mark">◆</span>
+        <span>بات‌ساز</span>
+      </div>
+      <button class="topbar-cta" id="topbarCreateBtn">+ ربات جدید</button>
+    </header>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Dashboard page -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">پیشخوان</p>
+            <h1 class="page-title">سلام، خوش آمدید 👋</h1>
+            <p class="page-sub">از اینجا ربات‌های تلگرام خود را بسازید، مدیریت کنید و بدون یک خط کد اجرا کنید.</p>
+          </div>
+          <button class="btn btn-primary" id="dashCreateBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>ساخت ربات جدید</span>
+          </button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="--ic:#6C5CE7;--icb:#F0EEFF;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="4" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="14" width="8" height="6" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="14" width="8" height="6" rx="2" stroke="currentColor" stroke-width="1.7"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value" id="statTotalBots">0</div>
+              <div class="stat-label">کل ربات‌ها</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="--ic:#00A86B;--icb:#EAF9F2;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value" id="statRunningBots">0</div>
+              <div class="stat-label">ربات فعال</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="--ic:#E67E22;--icb:#FFF4E8;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value" id="statMessages">0</div>
+              <div class="stat-label">پیام دریافتی</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="--ic:#0984E3;--icb:#EAF4FF;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 11l2 2 4-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" stroke="currentColor" stroke-width="1.7"/></svg>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value" id="statRules">0</div>
+              <div class="stat-label">پاسخ خودکار</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">ربات‌های شما</h2>
+                <p class="panel-sub">مدیریت سریع ربات‌هایی که ساخته‌اید</p>
+              </div>
+              <button class="btn btn-ghost" id="viewAllBotsBtn">مشاهده همه</button>
+            </div>
+            <div class="bot-list" id="dashboardBotList">
+              <!-- filled by JS -->
+            </div>
+          </div>
+
+          <div class="panel panel-accent">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">شروع سریع</h2>
+                <p class="panel-sub">یک قالب آماده انتخاب کنید</p>
+              </div>
+            </div>
+            <div class="quick-templates" id="quickTemplates">
+              <!-- filled by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Bots list page -->
+      <section class="page" id="page-bots">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">مدیریت</p>
+            <h1 class="page-title">ربات‌های من</h1>
+            <p class="page-sub">همه ربات‌هایتان را اینجا ببینید، ویرایش کنید و اجرا کنید.</p>
+          </div>
+          <button class="btn btn-primary" id="botsCreateBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>ربات جدید</span>
+          </button>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="search-icon"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <input type="text" id="botSearchInput" class="input search-input" placeholder="جستجوی ربات..." />
+          </div>
+          <div class="filter-pills" id="botFilterPills">
+            <button class="pill active" data-filter="all">همه</button>
+            <button class="pill" data-filter="running">فعال</button>
+            <button class="pill" data-filter="stopped">متوقف</button>
+            <button class="pill" data-filter="error">خطا</button>
+          </div>
+        </div>
+
+        <div class="bots-grid" id="botsGrid">
+          <!-- filled by JS -->
+        </div>
+      </section>
+
+      <!-- Create page -->
+      <section class="page" id="page-create">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">شروع ساخت</p>
+            <h1 class="page-title">ربات جدید بسازید</h1>
+            <p class="page-sub">نوع ربات را انتخاب کنید، نام و توکن را وارد کنید. بقیه‌اش با ماست.</p>
+          </div>
+        </div>
+
+        <div class="create-layout">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">۱. یک قالب انتخاب کنید</h2>
+                <p class="panel-sub">قالب‌ها پیام‌ها و پاسخ‌های آماده دارند و بعداً هم می‌توانید همه چیز را تغییر دهید.</p>
+              </div>
+            </div>
+            <div class="template-grid" id="templateGrid">
+              <!-- filled by JS -->
+            </div>
+          </div>
+
+          <div class="panel create-form-panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">۲. مشخصات ربات</h2>
+                <p class="panel-sub">فقط چند مورد ساده لازم است.</p>
+              </div>
+            </div>
+            <form class="form" id="createBotForm" autocomplete="off">
+              <div class="field">
+                <label class="label" for="createName">نام ربات <span class="req">*</span></label>
+                <input class="input" id="createName" type="text" placeholder="مثلاً: ربات پشتیبانی من" required maxlength="60" />
+                <div class="field-hint">این نام داخل پنل نمایش داده می‌شود.</div>
+              </div>
+              <div class="field">
+                <label class="label" for="createToken">توکن ربات تلگرام</label>
+                <input class="input ltr" id="createToken" type="text" placeholder="123456:ABC-DEF..." />
+                <div class="field-hint">توکن را از <span class="mono">@BotFather</span> در تلگرام بگیرید. می‌توانید بعداً هم وارد کنید.</div>
+              </div>
+              <div class="field">
+                <label class="label" for="createOwner">نام صاحب ربات (اختیاری)</label>
+                <input class="input" id="createOwner" type="text" placeholder="نام شما" maxlength="60" />
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block" id="createSubmitBtn">
+                  <span>ساخت ربات</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <p class="form-note">با ساخت ربات، یک پیش‌نویس ساخته می‌شود. از صفحه ویرایش می‌توانید پاسخ‌ها را تنظیم و ربات را اجرا کنید.</p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bot editor page -->
+      <section class="page" id="page-editor">
+        <div class="editor-top">
+          <button class="btn btn-ghost back-btn" id="editorBackBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>بازگشت</span>
+          </button>
+          <div class="editor-top-actions">
+            <span class="status-pill" id="editorStatusPill">متوقف</span>
+            <button class="btn btn-soft" id="editorToggleRunBtn">اجرای ربات</button>
+          </div>
+        </div>
+
+        <div class="editor-hero">
+          <div class="editor-hero-left">
+            <div class="bot-avatar bot-avatar-lg" id="editorAvatar">ر</div>
+            <div>
+              <p class="eyebrow" id="editorCategoryLabel">ربات</p>
+              <h1 class="page-title editor-title" id="editorBotName">نام ربات</h1>
+              <p class="page-sub editor-sub" id="editorBotMeta">—</p>
+            </div>
+          </div>
+          <div class="editor-hero-right">
+            <div class="mini-stat">
+              <div class="mini-stat-value" id="editorMsgCount">0</div>
+              <div class="mini-stat-label">پیام</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-value" id="editorCmdCount">0</div>
+              <div class="mini-stat-label">دستور</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-value" id="editorRuleCount">0</div>
+              <div class="mini-stat-label">پاسخ خودکار</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="editor-tabs" id="editorTabs">
+          <button class="tab active" data-tab="overview">نمای کلی</button>
+          <button class="tab" data-tab="commands">دستورها و منو</button>
+          <button class="tab" data-tab="rules">پاسخ‌های خودکار</button>
+          <button class="tab" data-tab="messages">پیام‌ها</button>
+          <button class="tab" data-tab="settings">تنظیمات</button>
+        </div>
+
+        <div class="editor-body">
+          <!-- Overview -->
+          <div class="tab-pane active" id="tab-overview">
+            <div class="editor-grid">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h2 class="panel-title">پیام خوش‌آمدگویی</h2>
+                    <p class="panel-sub">این پیام وقتی کاربر /start را می‌زند ارسال می‌شود.</p>
+                  </div>
+                  <button class="btn btn-primary btn-sm" id="saveOverviewBtn">ذخیره</button>
+                </div>
+                <div class="field">
+                  <label class="label" for="overviewWelcome">متن خوش‌آمدگویی</label>
+                  <textarea class="input textarea" id="overviewWelcome" rows="5" placeholder="سلام! خوش آمدید..."></textarea>
+                </div>
+                <div class="field">
+                  <label class="label" for="overviewFallback">پاسخ پیش‌فرض (وقتی پیام شناخته نشود)</label>
+                  <textarea class="input textarea" id="overviewFallback" rows="3" placeholder="متوجه نشدم..."></textarea>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h2 class="panel-title">وضعیت اتصال</h2>
+                    <p class="panel-sub">توکن تلگرام ربات را وارد کنید تا بتوانید آن را اجرا کنید.</p>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label" for="overviewToken">توکن ربات</label>
+                  <input class="input ltr" id="overviewToken" type="text" placeholder="123456:ABC-DEF..." />
+                  <div class="field-hint">از @BotFather در تلگرام بگیرید.</div>
+                </div>
+                <div class="inline-actions">
+                  <button class="btn btn-soft" id="testTokenBtn">بررسی توکن</button>
+                  <button class="btn btn-ghost" id="saveTokenBtn">ذخیره توکن</button>
+                </div>
+                <div class="token-status" id="tokenStatus"></div>
+
+                <div class="divider"></div>
+                <div class="help-card">
+                  <div class="help-card-title">چطور توکن بگیرم؟</div>
+                  <ol class="help-list">
+                    <li>در تلگرام به <span class="mono">@BotFather</span> پیام بدهید.</li>
+                    <li>دستور <span class="mono">/newbot</span> را بزنید.</li>
+                    <li>نام و یوزرنیم ربات را وارد کنید.</li>
+                    <li>توکن داده‌شده را اینجا کپی کنید.</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Commands -->
+          <div class="tab-pane" id="tab-commands">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">دستورها و دکمه‌های منو</h2>
+                  <p class="panel-sub">برای هر دستور، یک پاسخ تعریف کنید. می‌توانید دکمه‌های کیبورد هم اضافه کنید.</p>
+                </div>
+                <div class="panel-head-actions">
+                  <button class="btn btn-ghost" id="addCommandBtn">+ افزودن دستور</button>
+                  <button class="btn btn-primary btn-sm" id="saveCommandsBtn">ذخیره دستورها</button>
+                </div>
+              </div>
+              <div class="commands-list" id="commandsList"></div>
+              <div class="empty-hint" id="commandsEmpty" style="display:none;">هنوز دستوری ندارید. یک دستور اضافه کنید.</div>
+            </div>
+          </div>
+
+          <!-- Rules -->
+          <div class="tab-pane" id="tab-rules">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">پاسخ‌های خودکار</h2>
+                  <p class="panel-sub">وقتی کاربر پیامی می‌فرستد، اگر با یکی از این قوانین جور شود ربات پاسخ می‌دهد.</p>
+                </div>
+                <div class="panel-head-actions">
+                  <button class="btn btn-ghost" id="addRuleBtn">+ افزودن پاسخ</button>
+                  <button class="btn btn-primary btn-sm" id="saveRulesBtn">ذخیره پاسخ‌ها</button>
+                </div>
+              </div>
+              <div class="rules-list" id="rulesList"></div>
+              <div class="empty-hint" id="rulesEmpty" style="display:none;">هنوز پاسخ خودکاری ندارید. یک پاسخ اضافه کنید.</div>
+            </div>
+          </div>
+
+          <!-- Messages -->
+          <div class="tab-pane" id="tab-messages">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">پیام‌های دریافتی</h2>
+                  <p class="panel-sub">آخرین پیام‌هایی که کاربران به ربات ارسال کرده‌اند.</p>
+                </div>
+                <button class="btn btn-ghost" id="refreshMessagesBtn">بروزرسانی</button>
+              </div>
+              <div class="messages-list" id="messagesList"></div>
+              <div class="empty-hint" id="messagesEmpty" style="display:none;">هنوز پیامی دریافت نشده است.</div>
+            </div>
+          </div>
+
+          <!-- Settings -->
+          <div class="tab-pane" id="tab-settings">
+            <div class="editor-grid">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h2 class="panel-title">تنظیمات ربات</h2>
+                    <p class="panel-sub">اطلاعات پایه ربات را ویرایش کنید.</p>
+                  </div>
+                  <button class="btn btn-primary btn-sm" id="saveSettingsBtn">ذخیره تنظیمات</button>
+                </div>
+                <div class="field">
+                  <label class="label" for="settingsName">نام ربات</label>
+                  <input class="input" id="settingsName" type="text" maxlength="60" />
+                </div>
+                <div class="field">
+                  <label class="label" for="settingsOwner">نام صاحب</label>
+                  <input class="input" id="settingsOwner" type="text" maxlength="60" />
+                </div>
+                <div class="field">
+                  <label class="label" for="settingsCategory">دسته‌بندی</label>
+                  <select class="input" id="settingsCategory">
+                    <option value="personal">شخصی</option>
+                    <option value="support">پشتیبانی</option>
+                    <option value="shop">فروشگاه</option>
+                    <option value="feedback">دریافت پیام</option>
+                    <option value="community">گروه/کانال</option>
+                    <option value="custom">سفارشی</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="label" for="settingsDescription">توضیحات</label>
+                  <textarea class="input textarea" id="settingsDescription" rows="3" placeholder="توضیح کوتاه درباره ربات..."></textarea>
+                </div>
+              </div>
+
+              <div class="panel panel-danger">
+                <div class="panel-head">
+                  <div>
+                    <h2 class="panel-title">منطقه خطر</h2>
+                    <p class="panel-sub">حذف ربات غیرقابل بازگشت است.</p>
+                  </div>
+                </div>
+                <p class="danger-text">با حذف این ربات، تمام دستورها، پاسخ‌ها و پیام‌های ذخیره‌شده آن پاک می‌شود.</p>
+                <button class="btn btn-danger" id="deleteBotBtn">حذف این ربات</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Confirm modal -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+      <div class="modal-icon">!</div>
+      <h3 class="modal-title" id="confirmTitle">آیا مطمئن هستید؟</h3>
+      <p class="modal-text" id="confirmText"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="confirmCancelBtn">انصراف</button>
+        <button class="btn btn-danger" id="confirmOkBtn">حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
