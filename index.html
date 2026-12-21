@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>پنل مدیریت ربات تلگرام</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+
+  <!-- Login view -->
+  <section id="loginView" class="login-wrap">
+    <div class="login-card glass">
+      <div class="brand-mark">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1>پنل مدیریت ربات</h1>
+          <p>مدیریت حرفه‌ای کاربران، آمار و پیام همگانی</p>
+        </div>
+      </div>
+      <form id="loginForm" class="login-form">
+        <label>نام کاربری
+          <input type="text" id="loginUsername" autocomplete="username" required placeholder="admin" />
+        </label>
+        <label>رمز عبور
+          <input type="password" id="loginPassword" autocomplete="current-password" required placeholder="••••••••" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-full" id="loginBtn">ورود به پنل</button>
+        <p id="loginError" class="form-error"></p>
+      </form>
+      <div class="login-note">اطلاعات ورود در فایل <code>.env</code> تنظیم می‌شود.</div>
+    </div>
+  </section>
+
+  <!-- App view -->
+  <div id="appView" class="app hidden">
+    <aside class="sidebar glass">
+      <div class="sidebar-brand">
+        <div class="brand-icon small">⚡</div>
+        <div>
+          <div class="sidebar-title">Bot Admin</div>
+          <div class="sidebar-sub">کنترل‌پنل ربات تلگرام</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-page="dashboard">📊 داشبورد</button>
+        <button class="nav-item" data-page="users">👥 کاربران</button>
+        <button class="nav-item" data-page="broadcast">📣 پیام همگانی</button>
+        <button class="nav-item" data-page="settings">⚙️ تنظیمات</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="admin-badge">
+          <span class="dot-online"></span>
+          <span id="adminName">admin</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-ghost btn-full">خروج</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">داشبورد</h2>
+          <p id="pageSubtitle">نمای کلی وضعیت ربات و کاربران</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="refreshBtn" class="btn btn-ghost">↻ بروزرسانی</button>
+          <div class="clock" id="clock">--:--</div>
+        </div>
+      </header>
+
+      <!-- Dashboard -->
+      <section id="page-dashboard" class="page">
+        <div class="stats-grid">
+          <div class="stat-card glass">
+            <div class="stat-icon">👥</div>
+            <div class="stat-meta">
+              <div class="stat-label">کل کاربران</div>
+              <div class="stat-value" id="statTotal">0</div>
+            </div>
+          </div>
+          <div class="stat-card glass">
+            <div class="stat-icon">🆕</div>
+            <div class="stat-meta">
+              <div class="stat-label">کاربران جدید (24ساعت)</div>
+              <div class="stat-value" id="statNew">0</div>
+            </div>
+          </div>
+          <div class="stat-card glass">
+            <div class="stat-icon">📈</div>
+            <div class="stat-meta">
+              <div class="stat-label">فعال امروز</div>
+              <div class="stat-value" id="statActiveToday">0</div>
+            </div>
+          </div>
+          <div class="stat-card glass">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-meta">
+              <div class="stat-label">فعال 7 روز</div>
+              <div class="stat-value" id="statActiveWeek">0</div>
+            </div>
+          </div>
+          <div class="stat-card glass">
+            <div class="stat-icon">💎</div>
+            <div class="stat-meta">
+              <div class="stat-label">کاربران پریمیوم</div>
+              <div class="stat-value" id="statPremium">0</div>
+            </div>
+          </div>
+          <div class="stat-card glass">
+            <div class="stat-icon">💬</div>
+            <div class="stat-meta">
+              <div class="stat-label">مجموع پیام‌ها</div>
+              <div class="stat-value" id="statMessages">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel glass">
+            <div class="panel-head">
+              <h3>رشد کاربران (14 روز اخیر)</h3>
+              <span class="muted">کاربران جدید روزانه</span>
+            </div>
+            <div class="chart-wrap">
+              <div id="dailyChart" class="bar-chart"></div>
+            </div>
+          </div>
+
+          <div class="panel glass">
+            <div class="panel-head">
+              <h3>بیشترین عملیات‌ها</h3>
+              <span class="muted">رویدادهای ثبت‌شده</span>
+            </div>
+            <div id="topEvents" class="events-list"></div>
+          </div>
+        </div>
+
+        <div class="panel glass">
+          <div class="panel-head">
+            <h3>آخرین کاربران</h3>
+            <button class="btn btn-ghost btn-sm" data-goto="users">مشاهده همه</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>کاربر</th>
+                  <th>شناسه</th>
+                  <th>یوزرنیم</th>
+                  <th>آخرین فعالیت</th>
+                  <th>وضعیت</th>
+                </tr>
+              </thead>
+              <tbody id="recentUsersBody">
+                <tr><td colspan="5" class="muted center">در حال بارگذاری...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Users -->
+      <section id="page-users" class="page hidden">
+        <div class="panel glass">
+          <div class="panel-head users-head">
+            <div>
+              <h3>مدیریت کاربران</h3>
+              <span class="muted" id="usersCountLabel">0 کاربر</span>
+            </div>
+            <div class="search-row">
+              <input type="text" id="userSearch" class="input" placeholder="جستجو: نام، یوزرنیم، آیدی..." />
+              <button id="userSearchBtn" class="btn btn-primary">جستجو</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>نام</th>
+                  <th>شناسه</th>
+                  <th>یوزرنیم</th>
+                  <th>پیام‌ها</th>
+                  <th>آخرین بازدید</th>
+                  <th>وضعیت</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="usersBody">
+                <tr><td colspan="7" class="muted center">در حال بارگذاری...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <button id="prevUsers" class="btn btn-ghost btn-sm">قبلی</button>
+            <span id="usersPageInfo" class="muted"></span>
+            <button id="nextUsers" class="btn btn-ghost btn-sm">بعدی</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Broadcast -->
+      <section id="page-broadcast" class="page hidden">
+        <div class="grid-2">
+          <div class="panel glass">
+            <div class="panel-head">
+              <h3>ارسال پیام همگانی</h3>
+              <span class="muted">به همه کاربران فعال ارسال می‌شود</span>
+            </div>
+            <div class="form-stack">
+              <label>متن پیام
+                <textarea id="broadcastText" class="input textarea" rows="8" placeholder="متن پیام همگانی را بنویسید..."></textarea>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="broadcastOnlyActive" checked />
+                <span>فقط کاربران فعال (غیرمسدود)</span>
+              </label>
+              <div class="form-actions">
+                <button id="sendBroadcastBtn" class="btn btn-primary">ارسال همگانی</button>
+                <span id="broadcastStatus" class="muted"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel glass">
+            <div class="panel-head">
+              <h3>آخرین ارسال‌ها</h3>
+              <span class="muted">تاریخچه پیام‌های همگانی</span>
+            </div>
+            <div id="broadcastHistory" class="broadcast-list">
+              <div class="muted">در حال بارگذاری...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="page-settings" class="page hidden">
+        <div class="panel glass">
+          <div class="panel-head">
+            <h3>تنظیمات ربات</h3>
+            <span class="muted">این مقادیر در دیتابیس ذخیره می‌شوند (برای استفاده در توسعه‌های بعدی)</span>
+          </div>
+          <div class="form-stack settings-form">
+            <label>متن خوش‌آمدگویی سفارشی
+              <textarea id="setWelcome" class="input textarea" rows="4" placeholder="متن دلخواه برای شروع ربات..."></textarea>
+            </label>
+            <label>یوزرنیم پشتیبانی (بدون @)
+              <input id="setSupport" class="input" placeholder="example_support" />
+            </label>
+            <label>کانال عضویت اجباری (اختیاری، مثل @mychannel)
+              <input id="setForceJoin" class="input" placeholder="@mychannel" />
+            </label>
+            <label>یادداشت داخلی ادمین
+              <textarea id="setNotes" class="input textarea" rows="4" placeholder="یادداشت..."></textarea>
+            </label>
+            <div class="form-actions">
+              <button id="saveSettingsBtn" class="btn btn-primary">ذخیره تنظیمات</button>
+              <span id="settingsStatus" class="muted"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel glass">
+          <div class="panel-head">
+            <h3>راهنمای اتصال</h3>
+          </div>
+          <div class="help-box">
+            <p>۱. فایل <code>.env</code> را از روی <code>.env.example</code> بسازید و توکن ربات و آیدی ادمین را وارد کنید.</p>
+            <p>۲. نصب وابستگی‌ها: <code>pip install -r requirements.txt</code></p>
+            <p>۳. اجرای ربات: <code>python bot.py</code></p>
+            <p>۴. اجرای پنل: <code>python run_panel.py</code> سپس مرورگر: <code>http://127.0.0.1:8080</code></p>
+            <p>۵. برای اجرای همزمان، دو ترمینال جدا باز کنید یا از <code>python run_all.py</code> استفاده کنید.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
