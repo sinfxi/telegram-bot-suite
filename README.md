@@ -56,6 +56,21 @@ telegram-bot-suite/
   package.json
 ```
 
+## استقرار روی Cloudflare Workers
+
+برای دیپلوی روی Cloudflare Workers/Pages:
+
+```bash
+npm install
+npm run deploy
+```
+
+- فایل `worker.mjs` شامل API و منطق اجرای رباتها روی Worker است.
+- وضعیت رباتها، دستورها، قوانین و پیامها داخل یک Durable Object ذخیره میشود (جایگزین SQLite محلی).
+- فایلهای `public/` به عنوان Static Assets سرو میشوند.
+- Durable Object alarm هر ۵ ثانیه (وقتی رباتی فعال است) پیامهای تلگرام را بررسی میکند؛ یک Cron هر ۵ دقیقه هم به عنوان پشتیبان تنظیم شده است.
+- قبل از دیپلوی، نام Worker را در `wrangler.jsonc` تغییر دهید و با `npx wrangler login` وارد حساب Cloudflare شوید.
+
 ## نکات مهم
 
 - این نسخه برای استفاده محلی/شخصی طراحی شده است (بدون احراز هویت چندکاربره). اگر روی اینترنت عمومی قرار می‌دهید، حتماً لایه احراز هویت و HTTPS اضافه کنید.
